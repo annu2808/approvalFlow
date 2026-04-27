@@ -1,0 +1,18 @@
+package com.demo.demo.dto.user;
+
+import com.demo.demo.dto.Request;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class UserSaveRequest extends Request {
+    private static final long serialVersionUID = 1L;
+
+    @NotBlank(message = "Name is required")
+    private String name;
+
+    @Email(message = "Invalid email format")
+    @NotBlank(message = "Email is required")
+    private String email;
+}
