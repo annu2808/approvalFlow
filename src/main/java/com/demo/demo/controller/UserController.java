@@ -26,4 +26,18 @@ public class UserController {
     public List<UserSaveResponse> getAll() {
         return service.getAll();
     }
+
+    @PutMapping("/{id}")
+    public UserSaveResponse update(@PathVariable Long id,
+                                   @Valid @RequestBody UserSaveRequest request) {
+        request.setId(id);
+        return service.update(request);
+    }
+
+    @DeleteMapping("/{id}")
+    public String delete(@PathVariable Long id) {
+        service.delete(id);
+        return "User deleted successfully";
+    }
 }
+

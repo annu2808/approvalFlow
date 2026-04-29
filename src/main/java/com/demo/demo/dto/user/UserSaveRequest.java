@@ -9,6 +9,8 @@ import lombok.Data;
 public class UserSaveRequest extends Request {
     private static final long serialVersionUID = 1L;
 
+    private Long id;
+
     @NotBlank(message = "Name is required")
     private String name;
 

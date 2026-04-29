@@ -40,4 +40,33 @@ public class UserServiceImpl implements UserService {
                 .map(userMapper::toDTO)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    @RequiresApproval
+    @Transactional
+    public UserSaveResponse update(final UserSaveRequest dto) {
+        if (dto.getId() == null) {
+            throw new IllegalArgumentException("User id is required");
+        }
+
+        final User user = repo.findById(dto.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (repo.countByEmailIgnoreCaseAndIdNot(dto.getEmail(), dto.getId()) > 0) {
+            throw new RuntimeException("Another user with same email already exists");
+        }
+
+        user.setName(dto.getName());
+        user.setEmail(dto.getEmail());
+        return userMapper.toDTO(repo.save(user));
+    }
+
+    @Override
+    @RequiresApproval
+    @Transactional
+    public void delete(final Long id) {
+        final User user = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        repo.delete(user);
+    }
 }

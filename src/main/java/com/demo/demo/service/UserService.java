@@ -10,4 +10,8 @@ public interface UserService {
     UserSaveResponse create(UserSaveRequest dto);
 
     List<UserSaveResponse> getAll();
+
+    UserSaveResponse update(UserSaveRequest dto);
+
+    void delete(Long id);
 }
