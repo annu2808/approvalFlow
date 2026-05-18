@@ -1,6 +1,7 @@
 package com.demo.demo.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import lombok.Data;
 
 @Entity
@@ -13,7 +14,12 @@ public class User {
     private Long id;
 
     private String name;
+
     private String email;
+
+    @Embedded
+    @Valid
+    private Profile profile;
 
     User() {
         super();
@@ -22,5 +28,11 @@ public class User {
     public User(final String name, final String email) {
         this.name = name;
         this.email = email;
+    }
+
+    public User(final String name, final String email, final Profile profile) {
+        this.name = name;
+        this.email = email;
+        this.profile = profile;
     }
 }

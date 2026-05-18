@@ -14,6 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Product service with CRUD operations. Create, update operations are tracked for approval.
+ * Stores products in MongoDB.
+ */
 @Service
 public class ProductServiceImpl implements ProductService {
 
@@ -22,6 +26,9 @@ public class ProductServiceImpl implements ProductService {
     @Autowired
     private ProductMapper mapper;
 
+    /**
+     * Create new product. Tracked for approval via @RequiresApproval.
+     */
     @Override
     @RequiresApproval
     @Transactional
@@ -31,6 +38,9 @@ public class ProductServiceImpl implements ProductService {
         return mapper.toDTO(savedProduct);
     }
 
+    /**
+     * Retrieve product by ID.
+     */
     @Override
     @Transactional(readOnly = true)
     public ProductSaveResponse getById(String id) {
@@ -39,6 +49,9 @@ public class ProductServiceImpl implements ProductService {
         return mapper.toDTO(product);
     }
 
+    /**
+     * Retrieve all products.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<ProductSaveResponse> getAll() {
@@ -48,15 +61,15 @@ public class ProductServiceImpl implements ProductService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Update product. Validates ID and ensures name uniqueness.
+     * Tracked for approval via @RequiresApproval.
+     */
     @Override
     @RequiresApproval
     @Transactional
     public ProductSaveResponse update(final ProductSaveRequest request) {
-
         final ProductSaveResponse response = new ProductSaveResponse();
-        // TODO: Add checks for validations, for example
-        // 1. If a product with same name already exists.
-        // 2. etc...
 
         if (request.getId() == null || request.getId().isBlank()) {
             response.addError("Unable to update Product. Product id is required.");
@@ -66,10 +79,9 @@ public class ProductServiceImpl implements ProductService {
         final Product product = repository.findById(request.getId())
                 .orElseThrow(() -> new RuntimeException("Product not found"));
 
+        // Ensure product name is unique
         if (repository.countByNameIgnoreCaseAndIdNot(request.getName(), request.getId()) > 0) {
-            // add contextual error in response.
             response.addError("Unable to update Product. Another product with same name already exists.");
-            // Log errros.
             return response;
         }
 

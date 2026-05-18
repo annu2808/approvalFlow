@@ -27,6 +27,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * Service for tracking approval requests and entity changes.
+ * Captures snapshots, detects changes (INSERT/UPDATE/DELETE), and saves audit data.
+ */
+
 @Service
 public class ApprovalTrackingService {
 
@@ -39,6 +44,10 @@ public class ApprovalTrackingService {
     @Autowired
     private ApprovalRequestRepository approvalRequestRepository;
 
+    /**
+     * Saves request payload to JSON file for audit trail.
+     * Creates independent transaction to ensure persistence even if main transaction fails.
+     */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void saveRequestPayload(
             final String className,
@@ -51,7 +60,7 @@ public class ApprovalTrackingService {
         payload.put("methodName", methodName);
         payload.put("requestData", requestData);
 
-// creates a file name
+        // Generate unique filename to prevent collisions
         final String fileName = methodName + "-" + UUID.randomUUID() + "-request.json";
         final Path filePath = Path.of("approval-dry-runs", "requests", fileName);
         try {
@@ -100,6 +109,7 @@ public class ApprovalTrackingService {
         }
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public List<Map<String, Object>> collectDirtyEntities() {
         final SharedSessionContractImplementor session = entityManager.unwrap(SharedSessionContractImplementor.class);
         final List<Map<String, Object>> dirtyEntities = new ArrayList<>();
@@ -199,14 +209,14 @@ public class ApprovalTrackingService {
     }
 
     @SuppressWarnings("unchecked")
-    private Map<String, Object> getFields(final Map<String, Object> entityData) {
+    public Map<String, Object> getFields(final Map<String, Object> entityData) {
         if (entityData == null || entityData.get("fields") == null) {
             return new LinkedHashMap<>();
         }
         return (Map<String, Object>) entityData.get("fields");
     }
 
-    private Map<String, Object> buildCurrentFieldMap(final String[] propertyNames, final Object[] currentState) {
+    public Map<String, Object> buildCurrentFieldMap(final String[] propertyNames, final Object[] currentState) {
         final Map<String, Object> fields = new LinkedHashMap<>();
         for (int i = 0; i < propertyNames.length; i++) {
             fields.put(propertyNames[i], currentState[i]);
@@ -214,7 +224,7 @@ public class ApprovalTrackingService {
         return fields;
     }
 
-    private boolean hasFieldChanges(
+    public boolean hasFieldChanges(
             final Map<String, Object> beforeFields,
             final Map<String, Object> afterFields
     ) {
@@ -239,7 +249,7 @@ public class ApprovalTrackingService {
         return false;
     }
 
-    private Map<String, Object> buildChangeEntity(
+    public Map<String, Object> buildChangeEntity(
             final Map<String, Object> baseEntity,
             final String operationType,
             final Map<String, Object> beforeFields,
@@ -268,7 +278,7 @@ public class ApprovalTrackingService {
         return dirtyEntity;
     }
 
-    private int[] allIndexes(final int size) {
+    public int[] allIndexes(final int size) {
         final int[] indexes = new int[size];
         for (int i = 0; i < size; i++) {
             indexes[i] = i;
@@ -276,7 +286,7 @@ public class ApprovalTrackingService {
         return indexes;
     }
 
-    private Map<String, Object> buildDirtyFieldMap(
+    public Map<String, Object> buildDirtyFieldMap(
             final String[] propertyNames,
             final Object[] currentState,
             final Object[] loadedState,

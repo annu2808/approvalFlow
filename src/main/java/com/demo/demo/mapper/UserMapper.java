@@ -9,7 +9,9 @@ import org.springframework.stereotype.Component;
 public class UserMapper {
 
     public User toEntity(UserSaveRequest dto) {
-        return new User(dto.getName(), dto.getEmail());
+        User user = new User(dto.getName(), dto.getEmail());
+        user.setProfile(dto.getProfile());
+        return user;
     }
 
     public UserSaveResponse toDTO(User user) {
@@ -17,6 +19,7 @@ public class UserMapper {
         dto.setId(user.getId());
         dto.setName(user.getName());
         dto.setEmail(user.getEmail());
+        dto.setProfile(user.getProfile());
         return dto;
     }
 }

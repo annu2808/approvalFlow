@@ -14,8 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * User service with create, read, update, delete operations.
+ * Create, update, delete operations are tracked for approval workflow.
+ */
 @Service
-
 public class UserServiceImpl implements UserService {
 
     @Autowired
@@ -24,6 +27,9 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private UserMapper userMapper;
 
+    /**
+     * Create new user. Tracked for approval via @RequiresApproval.
+     */
     @Override
     @RequiresApproval
     @Transactional
@@ -32,6 +38,9 @@ public class UserServiceImpl implements UserService {
         return userMapper.toDTO(repo.save(user));
     }
 
+    /**
+     * Retrieve all users.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<UserSaveResponse> getAll() {
@@ -41,6 +50,10 @@ public class UserServiceImpl implements UserService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Update user. Validates ID exists and email is unique.
+     * Tracked for approval via @RequiresApproval.
+     */
     @Override
     @RequiresApproval
     @Transactional
@@ -52,15 +65,20 @@ public class UserServiceImpl implements UserService {
         final User user = repo.findById(dto.getId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        // Ensure email uniqueness
         if (repo.countByEmailIgnoreCaseAndIdNot(dto.getEmail(), dto.getId()) > 0) {
             throw new RuntimeException("Another user with same email already exists");
         }
 
         user.setName(dto.getName());
         user.setEmail(dto.getEmail());
+        user.setProfile(dto.getProfile());
         return userMapper.toDTO(repo.save(user));
     }
 
+    /**
+     * Delete user by ID. Tracked for approval via @RequiresApproval.
+     */
     @Override
     @RequiresApproval
     @Transactional
